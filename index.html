@@ -28,6 +28,52 @@
       filter: contrast(1.18) saturate(0.65) hue-rotate(-14deg);
     }
 
+    /* バグ技発動中の激しいグリッチ揺れ・色ズレ */
+    .browser-shell.glitching {
+      animation: shellGlitch 0.12s infinite;
+      filter: invert(0.92) hue-rotate(145deg) contrast(2.2);
+    }
+    @keyframes shellGlitch {
+      0% { transform: translate(0, 0) skewX(0deg); }
+      25% { transform: translate(-6px, 2px) skewX(-3deg); }
+      50% { transform: translate(6px, -2px) skewX(4deg); }
+      75% { transform: translate(-3px, -3px) skewX(-2deg); }
+      100% { transform: translate(4px, 1px) skewX(1deg); }
+    }
+
+    /* ノイズオーバーレイ */
+    #glitch-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 90;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 0, 60, 0.16) 0px,
+          rgba(0, 255, 220, 0.16) 2px,
+          rgba(0, 0, 0, 0.45) 4px
+        );
+      mix-blend-mode: hard-light;
+    }
+    #glitch-text-box {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #000;
+      color: #ef4444;
+      border: 2px solid #ef4444;
+      padding: 16px 26px;
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.8);
+    }
+
     /* ブラウザ上部タブ＆ツールバー */
     .tab-bar {
       display: flex;
@@ -72,6 +118,12 @@
       cursor: pointer;
     }
     .top-action-btn:hover { background: #475569; }
+    .top-action-btn.complete-glow {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: bold;
+    }
 
     .nav-bar {
       display: flex;
@@ -341,6 +393,21 @@
       border-color: #818cf8;
     }
 
+    /* バグ技発動後のエンドロール誘導バナー */
+    .glitch-clear-box {
+      margin-top: 20px;
+      padding: 16px 18px;
+      background: #090d16;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      color: #e0f2fe;
+      line-height: 1.75;
+    }
+    .glitch-clear-box strong {
+      color: #fef08a;
+      font-size: 15px;
+    }
+
     /* 右：主人公の記憶パネル */
     .memory-sidebar {
       background: #0f172a;
@@ -543,7 +610,7 @@
         <span id="tab-title">わすれもの - 日刊オンライン速報</span>
       </div>
       <div class="tab-right">
-        <button class="top-action-btn" onclick="openEndingDex()">全30エンディング図鑑 (<span id="dex-count">0</span>/30)</button>
+        <button class="top-action-btn" id="dex-btn" onclick="openEndingDex()">全30エンディング図鑑 (<span id="dex-count">0</span>/30)</button>
         <button class="top-action-btn" onclick="resetCurrentRun()">最初からやり直す</button>
       </div>
     </div>
@@ -585,6 +652,11 @@
         </div>
       </aside>
     </div>
+  </div>
+
+  <!-- バグ技発動時のノイズ演出オーバーレイ -->
+  <div id="glitch-overlay">
+    <div id="glitch-text-box">ERR_MEMORY_OVERFLOW // 0x00000030</div>
   </div>
 
   <div id="flash-toast"></div>
