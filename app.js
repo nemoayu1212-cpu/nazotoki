@@ -1,6 +1,9 @@
-// 『わすれもの』メインロジック（HTML/CSS/JSのみで完結）
+// 『わすれもの』メインロジック（HTML/CSS/JSのみで完結・バグ技グリッチ実装版）
 
 const STORAGE_KEY = "wasuremono_unlocked_endings_v1";
+
+// バグ技（グリッチ）発動に必要な記事IDの組み合わせ
+const GLITCH_COMBO_ARTICLES = ["art_01", "art_02", "art_03", "art_04"];
 
 let state = {
   category: "すべて",
@@ -10,6 +13,7 @@ let state = {
   discoveredClues: new Set(),
   unlockedKeywords: new Set(["赤いビニール傘", "404号室", "佐伯ハルカ"]),
   unlockedEndings: loadUnlockedEndings(),
+  glitchTriggered: false,
 };
 
 function loadUnlockedEndings() {
@@ -28,7 +32,7 @@ function saveUnlockedEndings() {
   } catch (_) {}
 }
 
-// Web Audio API による不気味な環境音＆記憶フラッシュバック効果音
+// Web Audio API による不気味な環境音＆記憶フラッシュバック＆ノイズ音
 let audioCtx = null;
 function initSound() {
   if (audioCtx) return;
@@ -78,6 +82,78 @@ function playClickSound() {
   osc.stop(now + 0.07);
 }
 
+// バグ技発動時の激しい砂嵐・電子ノイズ音
+function playGlitchNoise(durationSec = 2.6) {
+  initSound();
+  if (!audioCtx) return;
+  const sampleRate = audioCtx.sampleRate;
+  const frameCount = Math.floor(sampleRate * durationSec);
+  const buffer = audioCtx.createBuffer(1, frameCount, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < frameCount; i++) {
+    // 断続的に途切れるデジタルノイズ波形
+    const burst = Math.sin(i * 0.0025) > -0.3 ? 1 : 0.15;
+    data[i] = (Math.random() * 2 - 1) * burst;
+  }
+  const source = audioCtx.createBufferSource();
+  source.buffer = buffer;
+
+  const gain = audioCtx.createGain();
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.08, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+  source.connect(gain);
+  gain.connect(audioCtx.destination);
+  source.start(now);
+}
+
+// 意図的なバグ技（特定4記事を組み合わせて読むとノイズが走り30/30になる）
+function checkAndRunGlitchExploit() {
+  if (state.glitchTriggered || state.unlockedEndings.size >= 30) return;
+  const hasCombo = GLITCH_COMBO_ARTICLES.every((id) => state.readArticles.has(id));
+  if (!hasCombo) return;
+
+  state.glitchTriggered = true;
+  const shell = document.getElementById("browser-shell");
+  const overlay = document.getElementById("glitch-overlay");
+  const textBox = document.getElementById("glitch-text-box");
+  const dexCountEl = document.getElementById("dex-count");
+
+  shell.classList.add("glitching");
+  overlay.style.display = "block";
+  playGlitchNoise(2.6);
+
+  const glitchMessages = [
+    "ERR_MEMORY_OVERFLOW // 0x00000030",
+    "記■記■記憶領域が破損しています…",
+    "OVERRIDE: ENDINGS = 30 / 30",
+    "01010111 01000001 01010011 01010101",
+    "修復完了 ―― すべての結末が同期されました",
+  ];
+
+  let tick = 0;
+  const timer = setInterval(() => {
+    tick++;
+    dexCountEl.textContent = String(Math.floor(Math.random() * 99)).padStart(2, "0");
+    textBox.textContent = glitchMessages[tick % glitchMessages.length];
+
+    if (tick >= 22) {
+      clearInterval(timer);
+      shell.classList.remove("glitching");
+      overlay.style.display = "none";
+
+      // 全30エンディングを一気に解放して保存
+      ENDINGS.forEach((e) => state.unlockedEndings.add(e.id));
+      saveUnlockedEndings();
+      updateDexCounter();
+
+      showToast("⚠ 記憶領域のオーバーフローにより全30エンディングが復元されました");
+      renderViewport();
+    }
+  }, 115);
+}
+
 function showToast(msg) {
   const toast = document.getElementById("flash-toast");
   toast.textContent = msg;
@@ -85,7 +161,7 @@ function showToast(msg) {
   clearTimeout(toast._timer);
   toast._timer = setTimeout(() => {
     toast.style.display = "none";
-  }, 3600);
+  }, 3800);
 }
 
 function getVisibleArticles() {
@@ -110,7 +186,6 @@ function discoverClue(clueId) {
     playFlashSound();
     showToast(`⚡ 記憶が蘇った：${clue.title}`);
 
-    // 記憶が4つ以上戻るとブラウザの雰囲気が少し変化
     if (state.discoveredClues.size >= 4) {
       document.getElementById("browser-shell").classList.add("distort");
       document.getElementById("lock-icon").textContent = "⚠ memory://";
@@ -129,6 +204,7 @@ function openArticle(articleId) {
   state.activeArticleId = articleId;
   state.readArticles.add(articleId);
   renderViewport();
+  checkAndRunGlitchExploit();
 }
 
 function goHome() {
@@ -268,6 +344,15 @@ function renderViewport() {
         </div>`;
     }
 
+    // 30個達成（通常達成またはバグ技発動後）ならエンドロールへの入口を表示
+    const completeBanner = state.unlockedEndings.size >= 30
+      ? `<div class="glitch-clear-box">
+          <strong>■ 記憶同期率 100%（30 / 30 ENDINGS UNLOCKED）</strong><br/>
+          すべての「わすれもの」の記録が揃いました。エンドロールへ進めます。<br/>
+          <button class="primary-btn" style="margin-top:10px;" onclick="location.href='complete.html'">エンドロールへ進む</button>
+        </div>`
+      : "";
+
     viewport.innerHTML = `
       <div class="article-detail">
         <button class="detail-back" onclick="goHome()">← ニュース一覧へ戻る</button>
@@ -275,6 +360,7 @@ function renderViewport() {
         <div class="detail-meta">配信日時: ${art.date} ／ カテゴリ: ${art.category}</div>
         <div class="detail-body">${bodyHtml}</div>
         ${choiceHtml}
+        ${completeBanner}
       </div>`;
     return;
   }
@@ -341,7 +427,12 @@ function renderViewport() {
 }
 
 function updateDexCounter() {
-  document.getElementById("dex-count").textContent = state.unlockedEndings.size;
+  const count = state.unlockedEndings.size;
+  document.getElementById("dex-count").textContent = count;
+  const dexBtn = document.getElementById("dex-btn");
+  if (count >= 30) {
+    dexBtn.classList.add("complete-glow");
+  }
 }
 
 function openEndingDex() {
@@ -350,9 +441,10 @@ function openEndingDex() {
   const secretUrl = location.href.replace(/[^/]*$/, "complete.html");
   const secretNotice = state.unlockedEndings.size >= 30
     ? `<div style="background:#0c4a6e;border:2px solid #38bdf8;border-radius:10px;padding:12px 14px;margin-bottom:14px;color:#e0f2fe;">
-        <strong>全30エンディング達成おめでとうございます！</strong><br/>
-        ブラウザのURL欄に以下のURLを入力してアクセスしてください：<br/>
-        <code style="color:#fef08a;font-size:13px;">${escapeHtml(secretUrl)}</code>
+        <strong>全30エンディング達成（30 / 30）</strong><br/>
+        ブラウザのURL欄に以下のURLを入力するか、下のボタンからエンドロールへ移動できます：<br/>
+        <code style="color:#fef08a;font-size:13px;">${escapeHtml(secretUrl)}</code><br/>
+        <button class="primary-btn" style="margin-top:8px;" onclick="location.href='complete.html'">エンドロールを開く</button>
       </div>`
     : "";
 
