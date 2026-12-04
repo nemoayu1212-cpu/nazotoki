@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>わすれもの - エンドロール</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top, #0f172a 0%, #05070c 75%);
+      color: #f8fafc;
+      font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      overflow: hidden;
+    }
+
+    /* エンドロールステージ */
+    #credits-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .credits-roll {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      width: min(92vw, 760px);
+      text-align: center;
+      padding-bottom: 120px;
+      animation: scrollUp 28s linear forwards;
+      will-change: transform;
+    }
+
+    @keyframes scrollUp {
+      0% {
+        transform: translate(-50%, 0);
+      }
+      100% {
+        transform: translate(-50%, calc(-100% - 100vh));
+      }
+    }
+
+    .main-title {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #fef08a;
+      margin-bottom: 12px;
+      text-shadow: 0 0 20px rgba(254, 240, 138, 0.35);
+    }
+    .sub-celebrate {
+      font-size: 14px;
+      color: #93c5fd;
+      letter-spacing: 0.12em;
+      margin-bottom: 56px;
+    }
+
+    .credit-role {
+      font-size: 15px;
+      color: #94a3b8;
+      letter-spacing: 0.1em;
+      margin-top: 38px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    .credit-name {
+      font-size: 24px;
+      font-weight: 900;
+      color: #f8fafc;
+      margin-bottom: 24px;
+    }
+
+    /* 全30エンディング詳細アーカイブ */
+    .endings-showcase {
+      margin: 28px auto 48px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .end-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px 22px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .end-card.BAD { border-left: 5px solid #ef4444; }
+    .end-card.GOOD { border-left: 5px solid #22c55e; }
+    .end-card.TRUE { border-left: 5px solid #818cf8; }
+
+    .end-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .end-tag {
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+    .end-tag.BAD { background: #7f1d1d; color: #fecaca; }
+    .end-tag.GOOD { background: #14532d; color: #bbf7d0; }
+    .end-tag.TRUE { background: #312e81; color: #c7d2fe; }
+    .end-hint {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+    .end-card-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .end-card-body {
+      font-size: 14px;
+      line-height: 1.9;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
+    /* 水色の監督メッセージ */
+    .director-message {
+      margin-top: 64px;
+      margin-bottom: 40px;
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1.9;
+      color: #38bdf8;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    /* 操作バー（本編へ戻るボタンのみ） */
+    .control-bar {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+    }
+    .primary-btn {
+      background: #0284c7;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: #0369a1; }
+  </style>
+</head>
+<body>
+  <div id="credits-stage">
+    <div class="credits-roll" id="credits-roll">
+      <div class="main-title">わすれもの</div>
+      <div class="sub-celebrate">★ ALL 30 ENDINGS ARCHIVE ★</div>
+
+      <div class="credit-role">企画、ストーリー</div>
+      <div class="credit-name">Gemini&amp;はるちゃん</div>
+
+      <div class="credit-role">擬似ブラウザ、分岐システム提案者、はるちゃん</div>
+      <div class="credit-name">Gemini</div>
+
+      <div class="credit-role">記憶アーカイブ、全30エンディング</div>
+      <div class="endings-showcase" id="all-endings-list"></div>
+
+      <div class="credit-role">スペシャルサンクス</div>
+      <div class="credit-name">全てを思い出したのはあなたです。</div>
+
+      <div class="director-message">
+        初めての監督なので少し変なところはあるかもしれません！が、許容範囲なので……wとりあえず、プレイしてくださりありがとうございました！
+      </div>
+    </div>
+
+    <div class="control-bar">
+      <button class="primary-btn" onclick="location.href='index.html'">本編へ戻る</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const allEndingsList = document.getElementById("all-endings-list");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll30Endings() {
+      if (typeof ENDINGS === "undefined" || !Array.isArray(ENDINGS)) {
+        allEndingsList.innerHTML = "<p>※同じフォルダに data.js を配置すると全30エンディングの詳細が表示されます。</p>";
+        return;
+      }
+
+      allEndingsList.innerHTML = ENDINGS.map((e) => `
+        <div class="end-card ${e.type}">
+          <div class="end-card-head">
+            <span class="end-tag ${e.type}">${escapeHtml(e.num)} ／ ${escapeHtml(e.type)} END</span>
+            <span class="end-hint">到達条件：${escapeHtml(e.hint)}</span>
+          </div>
+          <div class="end-card-title">${escapeHtml(e.title)}</div>
+          <div class="end-card-body">${escapeHtml(e.text)}</div>
+        </div>
+      `).join("");
+    }
+
+    // オルゴールBGM（デフォルトで自動再生ループを開始）
+    let audioCtx = null;
+    let bgmTimer = null;
+    const NOTES = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99, 659.25];
+    let step = 0;
+
+    function ensureAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playNote() {
+      const ctx = ensureAudioContext();
+      if (!ctx || ctx.state !== "running") return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(NOTES[step % NOTES.length], now);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.62);
+      step++;
+    }
+
+    function startAutoMusicBox() {
+      ensureAudioContext();
+      if (bgmTimer) return;
+      playNote();
+      bgmTimer = setInterval(playNote, 520);
+    }
+
+    ["pointerdown", "keydown", "touchstart"].forEach((ev) => {
+      window.addEventListener(ev, () => {
+        ensureAudioContext();
+      }, { passive: true });
+    });
+
+    renderAll30Endings();
+    startAutoMusicBox();
+  </script>
+</body>
+</html>
+```[cite: 1]
