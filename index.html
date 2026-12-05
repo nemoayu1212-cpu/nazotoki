@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日刊オンライン速報 - わすれもの（スマホ版）</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* スマホ用ヘッダー */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-bottom: 3px solid #dc2626;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .site-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-live {
+      background: #dc2626;
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .status-pills {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill.accent {
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    /* 画面からはみ出さないスマホ専用検索バー */
+    .search-form {
+      display: flex;
+      width: 100%;
+      max-width: 100%;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .search-btn {
+      flex: 0 0 auto;
+      height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-btn:active {
+      background: #b91c1c;
+    }
+
+    /* 発見済みキーワードチップ */
+    .keyword-bar {
+      background: #e2e8f0;
+      padding: 8px 12px;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .keyword-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .kw-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #475569;
+      flex-shrink: 0;
+    }
+
+    .kw-chip {
+      flex-shrink: 0;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kw-chip:active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* メインコンテンツ */
+    .container {
+      width: 100%;
+      max-width: 100%;
+      padding: 12px;
+      padding-bottom: 84px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #334155;
+      border-left: 4px solid #dc2626;
+      padding-left: 8px;
+    }
+
+    .reset-filter-btn {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      color: #334155;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    /* 記事一覧カード */
+    .article-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .article-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .article-card:active {
+      transform: scale(0.99);
+      background: #f8fafc;
+    }
+
+    .article-card.read {
+      border-left: 4px solid #94a3b8;
+    }
+
+    .article-card.unread {
+      border-left: 4px solid #dc2626;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .card-cat {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .card-excerpt {
+      font-size: 13px;
+      color: #475569;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 記事詳細ビュー */
+    .article-view {
+      display: none;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .article-view.active {
+      display: block;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .detail-title {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .detail-meta {
+      font-size: 12px;
+      color: #64748b;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .detail-body p {
+      margin-bottom: 14px;
+      font-size: 15px;
+      line-height: 1.8;
+      word-break: break-word;
+    }
+
+    /* タップ可能な手がかりキーワード */
+    .clue-word {
+      background: #fef08a;
+      color: #854d0e;
+      font-weight: bold;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border-bottom: 2px solid #eab308;
+      cursor: pointer;
+    }
+
+    .clue-word.collected {
+      background: #dcfce7;
+      color: #166534;
+      border-bottom-color: #22c55e;
+    }
+
+    /* 記憶フラッシュバック・エンディング分岐パネル */
+    .memory-box {
+      margin-top: 18px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #38bdf8;
+    }
+
+    .memory-box-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+
+    .memory-text {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+      line-height: 1.65;
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.45;
+    }
+
+    .choice-btn:active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+    }
+
+    /* 下部ナビゲーションバー */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      display: flex;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      color: #ffffff;
+      background: #1e293b;
+      border-top: 2px solid #dc2626;
+    }
+
+    /* モーダル（記憶復元・エンディング・図鑑） */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      z-index: 50;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #dc2626;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #fef08a;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      line-height: 1.75;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .modal-close {
+      width: 100%;
+      height: 42px;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .ending-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ending-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ending-item.unlocked {
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    .ending-item.locked {
+      color: #94a3b8;
+    }
+
+    .ed-hint {
+      display: block;
+      font-size: 11px;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
+
+    /* エンドロールオーバーレイ（すべて日本語・全ED詳細提示・ボタンなし） */
+    .endroll-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #02040a;
+      color: #f8fafc;
+      z-index: 80;
+      overflow: hidden;
+    }
+
+    .endroll-overlay.active {
+      display: block;
+    }
+
+    .endroll-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+    }
+
+    .endroll-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      width: 100%;
+      padding: 0 20px;
+      text-align: center;
+      will-change: transform;
+    }
+
+    .er-logo {
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+
+    .er-main-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .er-sub-title {
+      font-size: 13px;
+      color: #dc2626;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+      margin-bottom: 44px;
+    }
+
+    .er-block {
+      margin-bottom: 40px;
+    }
+
+    .er-role {
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      color: #93c5fd;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .er-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.75;
+    }
+
+    .er-all-endings {
+      margin: 20px auto 44px;
+      max-width: 380px;
+      text-align: left;
+      border-top: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+      padding: 20px 6px;
+    }
+
+    .er-ed-entry {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed #1e293b;
+    }
+
+    .er-ed-entry:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .er-ed-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fef08a;
+      margin-bottom: 4px;
+    }
+
+    .er-ed-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .er-director-msg {
+      margin: 54px auto 40px;
+      max-width: 360px;
+      font-size: 15px;
+      font-weight: bold;
+      line-height: 2.0;
+      color: #38bdf8;
+      word-break: break-word;
+    }
+
+    .er-fin {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      color: #ffffff;
+      margin-top: 32px;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      top: 108px;
+      left: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fef08a;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: center;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-top">
+      <div class="site-title">
+        <span class="badge-live">速報</span>
+        日刊オンライン速報
+      </div>
+      <div class="status-pills">
+        <span class="pill accent">記憶 <span id="mem-count">0</span>/12</span>
+        <span class="pill">結末 <span id="ed-count">0</span>/30</span>
+      </div>
+    </div>
+
+    <form class="search-form" onsubmit="handleSearch(event)">
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="記事や記憶のキーワードを検索..."
+        autocomplete="off"
+      />
+      <button type="submit" class="search-btn">検索</button>
+    </form>
+  </header>
+
+  <div class="keyword-bar" id="keyword-bar">
+    <span class="kw-label">手がかり:</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <main class="container">
+    <!-- 記事一覧画面 -->
+    <section id="list-section">
+      <div class="section-head">
+        <h2 class="section-title" id="list-heading">最新の速報記事</h2>
+        <button id="clear-search-btn" class="reset-filter-btn" style="display:none;" onclick="clearSearch()">すべて表示</button>
+      </div>
+      <div class="article-list" id="article-list"></div>
+    </section>
+
+    <!-- 記事詳細画面 -->
+    <section id="detail-section" class="article-view">
+      <button class="back-btn" onclick="showList()">← 記事一覧へ戻る</button>
+      <h1 class="detail-title" id="detail-title"></h1>
+      <div class="detail-meta" id="detail-meta"></div>
+      <div class="detail-body" id="detail-body"></div>
+
+      <div class="memory-box" id="memory-box" style="display:none;">
+        <div class="memory-box-title">🧠 記憶の断片が反応している</div>
+        <div class="memory-text" id="memory-prompt"></div>
+        <div class="choice-list" id="choice-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-news" onclick="switchTab('news')">📰 速報一覧</button>
+    <button class="nav-btn" id="nav-endings" onclick="openEndingsModal()">🏆 結末記録 (30)</button>
+    <button class="nav-btn" id="nav-reset" onclick="confirmReset()">🔄 進行リセット</button>
+  </nav>
+
+  <!-- モーダル -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-card">
+      <span class="modal-tag" id="modal-tag">結末</span>
+      <h3 class="modal-title" id="modal-title"></h3>
+      <div class="modal-body" id="modal-body"></div>
+      <div id="modal-extra"></div>
+      <button class="modal-close" onclick="closeModal()">閉じる</button>
+    </div>
+  </div>
+
+  <!-- エンドロール画面（すべて日本語・全ED詳細提示・ボタンなし） -->
+  <div class="endroll-overlay" id="endroll-overlay">
+    <div class="endroll-viewport" id="endroll-viewport">
+      <div class="endroll-track" id="endroll-track">
+        <div class="er-logo">日刊オンライン速報 提供</div>
+        <div class="er-main-title">わすれもの</div>
+        <div class="er-sub-title">― 記憶の記録アーカイブ ―</div>
+
+        <div class="er-block">
+          <div class="er-role">企画、ストーリー</div>
+          <div class="er-name">Gemini&amp;はるちゃん</div>
+        </div>
+
+        <div class="er-block">
+          <div class="er-role">擬似ブラウザ、分岐システム提案者、はるちゃん</div>
+          <div class="er-name">Gemini</div>
+        </div>
+
+        <div class="er-block">
+          <div class="er-role">記憶アーカイブ、全30エンディング</div>
+          <div class="er-all-endings" id="er-all-endings"></div>
+        </div>
+
+        <div class="er-block">
+          <div class="er-role">スペシャルサンクス</div>
+          <div class="er-name">全てを思い出したのはあなたです。</div>
+        </div>
+
+        <div class="er-director-msg">
+          初めての監督なので少し変なところはあるかもしれません！が、許容範囲なので……w<br />
+          とりあえず、プレイしてくださりありがとうございました！
+          <div class="er-fin">おわり</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ARTICLES = [
+      {
+        id: "rain",
+        title: "昨夜の集中豪雨、沿岸部の地下道が冠水",
+        category: "社会",
+        date: "2026/12/04 23:40",
+        initial: true,
+        keywords: ["豪雨", "地下道", "冠水", "傘", "終電", "青空", "玄関"],
+        excerpt: "昨夜遅くに発生した局地的な集中豪雨により、駅前地下道で一時通行止めが発生した。",
+        paragraphs: [
+          "昨夜23時ごろ、市内で1時間あたり50ミリを超える激しい雨が降り、駅南口の地下連絡道が冠水した。",
+          "現場付近には持ち主不明の<span class='clue-word' data-kw='青いビニール傘'>青いビニール傘</span>と、水に濡れた<span class='clue-word' data-kw='学生証'>学生証</span>のケースが落ちていたという目撃情報がある。いずれ青空が戻っても、玄関に置かれた傘だけは濡れたまま残るかもしれない。",
+          "気象台は引き続き低い土地への浸水に警戒を呼びかけている。"
+        ],
+        memoryPrompt: "雨音と一緒に、誰かに「忘れ物を取りに戻る」と告げた記憶がよみがえる。",
+        choices: [
+          { text: "傘を拾って駅へ引き返す", endingId: 1 },
+          { text: "そのまま雨の中を歩き続ける", endingId: 2 },
+          { text: "地下道の奥を覗き込む", endingId: 3 }
+        ]
+      },
+      {
+        id: "odor",
+        title: "市内アパート一室で異臭通報、住民と連絡取れず",
+        category: "事件・事故",
+        date: "2026/12/05 01:15",
+        initial: true,
+        keywords: ["アパート", "異臭", "鍵", "合鍵", "203号室", "ドア"],
+        excerpt: "深夜1時すぎ、市内住宅街の木造アパートで「薬品のような臭いがする」と110番通報があった。",
+        paragraphs: [
+          "警察と消防が駆けつけたところ、2階の<span class='clue-word' data-kw='203号室'>203号室</span>のドアには内側からチェーンがかけられていた。",
+          "玄関の郵便受けには数日分の朝刊が溜まっており、机の上には<span class='clue-word' data-kw='赤いノート'>赤いノート</span>が開かれたまま残されていた。",
+          "住人の行方について警察が調べを進めている。"
+        ],
+        memoryPrompt: "203号室のドアの前で、ポケットの中の鍵を握りしめていた感触がある。帰りたい場所へとつながる扉だったはずだ。",
+        choices: [
+          { text: "ドアをノックして名前を呼ぶ", endingId: 4 },
+          { text: "郵便受けの奥に手を入れる", endingId: 5 },
+          { text: "階段を駆け下りて外へ逃げる", endingId: 6 }
+        ]
+      },
+      {
+        id: "missing",
+        title: "19歳大学生が行方不明、防犯カメラに最後の姿",
+        category: "地域",
+        date: "2026/12/05 04:50",
+        initial: true,
+        keywords: ["大学生", "行方不明", "防犯カメラ", "コインロッカー", "改札", "公衆電話"],
+        excerpt: "一昨日夜から連絡が途絶えている市内在住の大学生（19）について、家族が捜索願を提出した。",
+        paragraphs: [
+          "最後の足取りが確認されたのは駅北口の<span class='clue-word' data-kw='コインロッカー'>コインロッカー</span>付近で、改札や公衆電話の近くで立ち止まる様子が映っていた。",
+          "本人は直前に友人に「<span class='clue-word' data-kw='わすれもの'>わすれもの</span>を預けた場所を思い出した」とメッセージを送っていたという。",
+          "情報提供は最寄りの警察署まで。"
+        ],
+        memoryPrompt: "コインロッカーの番号札をどこにしまったのか、頭の中で数字が点滅する。",
+        choices: [
+          { text: "ロッカー番号「404」を試す", endingId: 7 },
+          { text: "駅員室へ駆け込む", endingId: 8 },
+          { text: "スマホの送信履歴を確認する", endingId: 9 }
+        ]
+      },
+      {
+        id: "browser",
+        title: "画面に顔が映らないブラウザ、深夜に閲覧急増",
+        category: "IT・ネット",
+        date: "2026/12/05 06:10",
+        initial: true,
+        keywords: ["ブラウザ", "画面", "鏡", "深夜", "履歴", "ラジオ"],
+        excerpt: "特定のニュースサイトを開いている間だけ、インカメラや画面の反射に自分の顔が映らなくなる現象が話題となっている。",
+        paragraphs: [
+          "SNS上では「暗い部屋で記事を読んでいると、画面に部屋の天井だけが映り自分の輪郭が消える」といった投稿が相次いでいる。",
+          "専門家は液晶の反射率による錯覚と説明しているが、深夜の閲覧履歴には<span class='clue-word' data-kw='午前3時33分'>午前3時33分</span>に同じ記事を何度も開き直した記録や、深夜ラジオの話題と重なるケースがあるという。",
+          "心当たりがある場合は一度ブラウザを閉じるよう呼びかけられている。"
+        ],
+        memoryPrompt: "暗い画面に映っていないのは、自分の顔ではなく「今ここにいる理由」かもしれない。",
+        choices: [
+          { text: "画面の電源を切って鏡を見る", endingId: 10 },
+          { text: "履歴の一番古いページを開く", endingId: 11 },
+          { text: "そのまま記事を読み続ける", endingId: 12 }
+        ]
+      },
+      {
+        id: "locker_secret",
+        title: "【続報】駅コインロッカーから古びたカセットテープ発見",
+        category: "独自",
+        date: "2026/12/05 07:05",
+        initial: false,
+        unlockKeywords: ["コインロッカー", "学生証", "わすれもの"],
+        keywords: ["カセットテープ", "録音", "声", "駅"],
+        excerpt: "期限切れとなった駅北口ロッカーの整理作業中、差出人不明の封筒が見つかった。",
+        paragraphs: [
+          "封筒の中には小型の<span class='clue-word' data-kw='カセットテープ'>カセットテープ</span>が入っており、ラベルには「聞かないで」と記されていた。",
+          "再生すると、雨の音に混じって「もう戻らなくていいよ」という自分の声に似た録音が流れたという。"
+        ],
+        memoryPrompt: "テープに吹き込んだのは、紛れもなく昨夜の自分自身の声だった。",
+        choices: [
+          { text: "テープを最後まで再生する", endingId: 13 },
+          { text: "テープをその場で折る", endingId: 14 },
+          { text: "自分の名前を声に出す", endingId: 15 }
+        ]
+      },
+      {
+        id: "red_note",
+        title: "203号室の『赤いノート』に書かれていた30の記録",
+        category: "調査報道",
+        date: "2026/12/05 07:30",
+        initial: false,
+        unlockKeywords: ["赤いノート", "203号室", "青いビニール傘"],
+        keywords: ["ノート", "記録", "ループ", "名前"],
+        excerpt: "アパートの机に残されていたノートには、同じ日付の出来事が何十通りも書き直されていた。",
+        paragraphs: [
+          "ノートの最後のページには「<span class='clue-word' data-kw='本当の記憶'>本当の記憶</span>を取り戻すまで、このニュースサイトは更新され続ける」と書かれていた。",
+          "筆跡は途中で激しく乱れ、最後の行だけ別のペンで「思い出した」と記されている。"
+        ],
+        memoryPrompt: "すべての記事は、自分が忘れたかった一つの出来事を隠すために作られていた。",
+        choices: [
+          { text: "ノートの最後の行を声に出して読む", endingId: 16 },
+          { text: "ノートを閉じて部屋を出る", endingId: 17 },
+          { text: "新しいページに続きを書く", endingId: 18 }
+        ]
+      },
+      {
+        id: "midnight_archive",
+        title: "午前3時33分にだけアクセスできるアーカイブ記事",
+        category: "怪奇・ネット",
+        date: "2026/12/05 08:00",
+        initial: false,
+        unlockKeywords: ["午前3時33分", "カセットテープ", "本当の記憶"],
+        keywords: ["アーカイブ", "真実", "目覚め", "帰宅"],
+        excerpt: "存在しないはずの過去日付の速報欄に、あなた自身の名前が掲載されている。",
+        paragraphs: [
+          "記事の本文にはただ一行、「忘れ物はもう見つかりました。あとは帰るだけです」とだけ書かれている。",
+          "ブラウザの戻るボタンを押すか、このまま記憶を受け入れるかで結末が分かれる。"
+        ],
+        memoryPrompt: "すべての断片がつながった。今なら最後の選択ができる。",
+        choices: [
+          { text: "すべての記憶を受け入れて目覚める（真実ルート）", endingId: 30 },
+          { text: "記憶をもう一度ロッカーに預ける", endingId: 29 },
+          { text: "ニュースサイトを閉じる", endingId: 28 }
+        ]
+      }
+    ];
+
+    const ENDINGS = [
+      { id: 1, title: "結末01: 濡れた傘の帰り道", desc: "青いビニール傘を手に駅へ戻ると、雨はいつの間にか止んでいた。" },
+      { id: 2, title: "結末02: 止まない雨の街", desc: "傘を差さずに歩き続けた先で、街の輪郭が静かに溶けていった。" },
+      { id: 3, title: "結末03: 地下道の水鏡", desc: "水面に映った自分は、こちらを見上げたまま動かなかった。" },
+      { id: 4, title: "結末04: 扉の向こうの返事", desc: "ノックの音に呼応するように、内側からチェーンが外れる音がした。" },
+      { id: 5, title: "結末05: 郵便受けの底", desc: "指先に触れたのは、冷たい合鍵と自分の学生証だった。" },
+      { id: 6, title: "結末06: 深夜の非常階段", desc: "踊り場を何度降りても、そこは2階のままだった。" },
+      { id: 7, title: "結末07: 404号ロッカーの空洞", desc: "扉を開けると、中には自分のスマホだけが置かれていた。" },
+      { id: 8, title: "結末08: 無人の駅員室", desc: "時計の針はすべて午前3時33分で止まっていた。" },
+      { id: 9, title: "結末09: 未送信のメッセージ", desc: "下書き欄には「もう探さないで」とだけ残っていた。" },
+      { id: 10, title: "結末10: 映らない輪郭", desc: "暗い画面を消した瞬間、背後から自分の声が聞こえた。" },
+      { id: 11, title: "結末11: 最初の閲覧履歴", desc: "一番古い履歴は、あなたがこの街に来る前の日付だった。" },
+      { id: 12, title: "結末12: 終わらないスクロール", desc: "記事を下に送るたび、新しい速報が次々と生まれ続ける。" },
+      { id: 13, title: "結末13: テープの終端", desc: "回転が止まった瞬間、耳元で「おかえり」と囁かれた。" },
+      { id: 14, title: "結末14: 途切れた磁気テープ", desc: "ノイズが消えると同時に、雨の音も完全に途絶えた。" },
+      { id: 15, title: "結末15: 名前のない声", desc: "自分の名前を呼ぼうとしたが、喉から音が出なかった。" },
+      { id: 16, title: "結末16: 赤いインクの記憶", desc: "思い出した瞬間、部屋の景色が朝の光に包まれた。" },
+      { id: 17, title: "結末17: 閉じられた記録帳", desc: "忘れたまま生きることも、一つの優しさだったのかもしれない。" },
+      { id: 18, title: "結末18: 31番目の書き足し", desc: "あなたが書いた一行が、明日の朝刊の一面になった。" },
+      { id: 19, title: "結末19: 検索の果ての静寂", hint: "検索ヒント：消えた存在・誰か", desc: "存在しない言葉を検索し続け、画面が真っ白に染まった。" },
+      { id: 20, title: "結末20: 朝刊の配達音", hint: "検索ヒント：戻りたい場所・家", desc: "遠くでバイクの音が聞こえ、長い夜がようやく明けた。" },
+      { id: 21, title: "結末21: 駅前の公衆電話", hint: "検索ヒント：駅前の受話器", desc: "受話器を取ると、受話口の向こうから雨音が聞こえた。" },
+      { id: 22, title: "結末22: 改札の向こう側", hint: "検索ヒント：ホームへの入口", desc: "ICカードをかざすと、残高の代わりに「記憶完了」と表示された。" },
+      { id: 23, title: "結末23: 忘れ物センター", hint: "検索ヒント：預かり所・忘れ物", desc: "窓口の係員は、あなたとまったく同じ顔をしていた。" },
+      { id: 24, title: "結末24: 水たまりの空", hint: "検索ヒント：雨あがりに見上げるもの", desc: "足元の水たまりに、晴れた昼間の青空が映っていた。" },
+      { id: 25, title: "結末25: 深夜ラジオの速報", hint: "検索ヒント：深夜の放送", desc: "アナウンサーがあなたの帰還を静かに読み上げた。" },
+      { id: 26, title: "結末26: 鍵のかかっていない部屋", hint: "検索ヒント：203号室の入口", desc: "203号室のドアは、最初から開いていた。" },
+      { id: 27, title: "結末27: 残された傘立て", hint: "検索ヒント：雨具の置き場所", desc: "玄関には青いビニール傘が1本だけ立てかけられていた。" },
+      { id: 28, title: "結末28: ブラウザを閉じた朝", desc: "スマホを伏せてカーテンを開けると、眩しい朝日が差し込んだ。" },
+      { id: 29, title: "結末29: 再び預けられた記憶", desc: "ロッカーの鍵を閉めた瞬間、ここへ来た理由を綺麗に忘れた。" },
+      { id: 30, title: "結末30: わすれもの（真エンディング）", desc: "すべての記憶を取り戻したあなたは、もう迷うことなく自分の部屋へ帰っていった。" }
+    ];
+
+    const STORAGE_KEY = "wasuremono_mobile_save_v1";
+
+    let state = {
+      readIds: [],
+      collectedKeywords: [],
+      unlockedEndings: [],
+      searchQuery: ""
+    };
+
+    let pendingEndroll = false;
+    let pendingEndrollTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.readIds = Array.isArray(parsed.readIds) ? parsed.readIds : [];
+          state.collectedKeywords = Array.isArray(parsed.collectedKeywords) ? parsed.collectedKeywords : [];
+          state.unlockedEndings = Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : [];
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          readIds: state.readIds,
+          collectedKeywords: state.collectedKeywords,
+          unlockedEndings: state.unlockedEndings
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function updateCounters() {
+      document.getElementById("mem-count").textContent = state.collectedKeywords.length;
+      document.getElementById("ed-count").textContent = state.unlockedEndings.length;
+      renderKeywordBar();
+    }
+
+    function renderKeywordBar() {
+      const bar = document.getElementById("keyword-bar");
+      bar.innerHTML = `<span class="kw-label">手がかり:</span>`;
+      if (state.collectedKeywords.length === 0) {
+        const span = document.createElement("span");
+        span.style.fontSize = "12px";
+        span.style.color = "#64748b";
+        span.textContent = "記事内の黄色い言葉をタップして回収";
+        bar.appendChild(span);
+        return;
+      }
+      state.collectedKeywords.forEach((kw) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kw-chip";
+        btn.textContent = `# ${kw}`;
+        btn.onclick = () => {
+          document.getElementById("search-input").value = kw;
+          applySearch(kw);
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function getVisibleArticles() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return ARTICLES.filter((art) => {
+        const unlocked = art.initial || (art.unlockKeywords && art.unlockKeywords.some((k) => state.collectedKeywords.includes(k)));
+        if (!unlocked) {
+          if (q && art.unlockKeywords && art.unlockKeywords.some((k) => k.toLowerCase() === q)) {
+            return true;
+          }
+          return false;
+        }
+        if (!q) return true;
+        const haystack = [
+          art.title,
+          art.category,
+          art.excerpt,
+          ...(art.keywords || []),
+          ...(art.unlockKeywords || [])
+        ].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderList() {
+      const listEl = document.getElementById("article-list");
+      const headingEl = document.getElementById("list-heading");
+      const clearBtn = document.getElementById("clear-search-btn");
+      const visible = getVisibleArticles();
+
+      if (state.searchQuery.trim()) {
+        headingEl.textContent = `「${state.searchQuery.trim()}」の検索結果 (${visible.length}件)`;
+        clearBtn.style.display = "inline-block";
+      } else {
+        headingEl.textContent = "最新の速報記事";
+        clearBtn.style.display = "none";
+      }
+
+      listEl.innerHTML = "";
+      if (visible.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "article-card";
+        empty.innerHTML = `<div class="card-title">該当する記事が見つかりません</div><div class="card-excerpt">別のキーワードで検索するか、記事内の手がかりをタップして集めてみてください。</div>`;
+        listEl.appendChild(empty);
+        return;
+      }
+
+      visible.forEach((art) => {
+        const isRead = state.readIds.includes(art.id);
+        const card = document.createElement("article");
+        card.className = `article-card ${isRead ? "read" : "unread"}`;
+        card.innerHTML = `
+          <div class="card-meta">
+            <span class="card-cat">${art.category}</span>
+            <span>${art.date} ・ ${isRead ? "既読" : "未読"}</span>
+          </div>
+          <h3 class="card-title">${art.title}</h3>
+          <p class="card-excerpt">${art.excerpt}</p>
+        `;
+        card.onclick = () => openArticle(art.id);
+        listEl.appendChild(card);
+      });
+    }
+
+    function openArticle(id) {
+      const art = ARTICLES.find((a) => a.id === id);
+      if (!art) return;
+
+      if (!state.readIds.includes(id)) {
+        state.readIds.push(id);
+        saveState();
+      }
+
+      document.getElementById("list-section").style.display = "none";
+      const detailSec = document.getElementById("detail-section");
+      detailSec.classList.add("active");
+
+      document.getElementById("detail-title").textContent = art.title;
+      document.getElementById("detail-meta").textContent = `${art.category} ｜ ${art.date}`;
+
+      const bodyEl = document.getElementById("detail-body");
+      bodyEl.innerHTML = art.paragraphs.map((p) => `<p>${p}</p>`).join("");
+
+      bodyEl.querySelectorAll(".clue-word").forEach((span) => {
+        const kw = span.getAttribute("data-kw");
+        if (state.collectedKeywords.includes(kw)) {
+          span.classList.add("collected");
+        }
+        span.onclick = () => {
+          if (!state.collectedKeywords.includes(kw)) {
+            state.collectedKeywords.push(kw);
+            span.classList.add("collected");
+            saveState();
+            updateCounters();
+            showToast(`手がかり「${kw}」を記憶しました！`);
+          } else {
+            showToast(`「${kw}」はすでに記憶済みです`);
+          }
+        };
+      });
+
+      const memBox = document.getElementById("memory-box");
+      const choiceList = document.getElementById("choice-list");
+      if (art.choices && art.choices.length > 0) {
+        memBox.style.display = "block";
+        document.getElementById("memory-prompt").textContent = art.memoryPrompt;
+        choiceList.innerHTML = "";
+        art.choices.forEach((ch) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = `▶ ${ch.text}`;
+          btn.onclick = () => triggerEnding(ch.endingId);
+          choiceList.appendChild(btn);
+        });
+      } else {
+        memBox.style.display = "none";
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showList() {
+      document.getElementById("detail-section").classList.remove("active");
+      document.getElementById("list-section").style.display = "block";
+      renderList();
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      const val = document.getElementById("search-input").value;
+      applySearch(val);
+    }
+
+    function applySearch(val) {
+      state.searchQuery = val;
+      const trimmed = val.trim();
+      if (trimmed === "帰りたい" || trimmed === "家") unlockEndingSilent(20);
+      if (trimmed === "電話" || trimmed === "公衆電話") unlockEndingSilent(21);
+      if (trimmed === "改札" || trimmed === "切符") unlockEndingSilent(22);
+      if (trimmed === "忘れ物" || trimmed === "窓口") unlockEndingSilent(23);
+      if (trimmed === "空" || trimmed === "青空") unlockEndingSilent(24);
+      if (trimmed === "ラジオ" || trimmed === "深夜") unlockEndingSilent(25);
+      if (trimmed === "ドア" || trimmed === "鍵") unlockEndingSilent(26);
+      if (trimmed === "傘" || trimmed === "玄関") unlockEndingSilent(27);
+      if (trimmed === "存在しない" || trimmed === "誰") unlockEndingSilent(19);
+
+      showList();
+    }
+
+    function clearSearch() {
+      state.searchQuery = "";
+      document.getElementById("search-input").value = "";
+      showList();
+    }
+
+    function unlockEndingSilent(edId) {
+      if (!state.unlockedEndings.includes(edId)) {
+        state.unlockedEndings.push(edId);
+        saveState();
+        updateCounters();
+        const ed = ENDINGS.find((e) => e.id === edId);
+        if (ed) showToast(`隠し結末を解放：${ed.title}`);
+      }
+    }
+
+    function triggerEnding(edId) {
+      const ed = ENDINGS.find((e) => e.id === edId);
+      if (!ed) return;
+      if (!state.unlockedEndings.includes(edId)) {
+        state.unlockedEndings.push(edId);
+        saveState();
+        updateCounters();
+      }
+      document.getElementById("modal-tag").textContent = `結末 ${String(ed.id).padStart(2, "0")} / 30`;
+      document.getElementById("modal-title").textContent = ed.title;
+      document.getElementById("modal-body").textContent = ed.desc;
+      document.getElementById("modal-extra").innerHTML = "";
+      document.getElementById("modal-backdrop").classList.add("show");
+
+      clearTimeout(pendingEndrollTimer);
+      if (edId === 30) {
+        pendingEndroll = true;
+        pendingEndrollTimer = setTimeout(() => {
+          if (pendingEndroll) {
+            pendingEndroll = false;
+            startEndroll();
+          }
+        }, 3500);
+      } else {
+        pendingEndroll = false;
+      }
+    }
+
+    function openEndingsModal() {
+      pendingEndroll = false;
+      clearTimeout(pendingEndrollTimer);
+      document.getElementById("modal-tag").textContent = "記録一覧";
+      document.getElementById("modal-title").textContent = `結末記録 (${state.unlockedEndings.length} / 30)`;
+      document.getElementById("modal-body").textContent = "記事の選択肢だけでなく、上の検索欄に言葉を打ち込むと見つかる結末もあるよ。";
+
+      const grid = document.createElement("div");
+      grid.className = "ending-grid";
+      ENDINGS.forEach((ed) => {
+        const unlocked = state.unlockedEndings.includes(ed.id);
+        const item = document.createElement("div");
+        item.className = `ending-item ${unlocked ? "unlocked" : "locked"}`;
+        const hintHtml = !unlocked && ed.hint ? `<span class="ed-hint">${ed.hint}</span>` : "";
+        item.innerHTML = `
+          <div>
+            <span>${unlocked ? ed.title : `結末${String(ed.id).padStart(2, "0")}: ？？？？？`}</span>
+            ${hintHtml}
+          </div>
+          <span>${unlocked ? "達成" : "未発見"}</span>
+        `;
+        if (unlocked) {
+          item.style.cursor = "pointer";
+          item.onclick = () => triggerEnding(ed.id);
+        }
+        grid.appendChild(item);
+      });
+
+      const extra = document.getElementById("modal-extra");
+      extra.innerHTML = "";
+      extra.appendChild(grid);
+      document.getElementById("modal-backdrop").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("show");
+      clearTimeout(pendingEndrollTimer);
+      if (pendingEndroll) {
+        pendingEndroll = false;
+        startEndroll();
+      }
+    }
+
+    function switchTab(tab) {
+      if (tab === "news") {
+        closeModal();
+        showList();
+      }
+    }
+
+    function confirmReset() {
+      if (confirm("既読履歴・手がかり・結末記録をすべてリセットしますか？")) {
+        state = { readIds: [], collectedKeywords: [], unlockedEndings: [], searchQuery: "" };
+        saveState();
+        document.getElementById("search-input").value = "";
+        updateCounters();
+        showList();
+        showToast("進行データをリセットしました");
+      }
+    }
+
+    /* 日本語エンドロール制御 */
+    let endrollAnimId = null;
+    let endrollY = 0;
+    let endrollLastTime = 0;
+
+    function populateAllEndingsInEndroll() {
+      const container = document.getElementById("er-all-endings");
+      container.innerHTML = "";
+      ENDINGS.forEach((ed) => {
+        const entry = document.createElement("div");
+        entry.className = "er-ed-entry";
+        entry.innerHTML = `
+          <div class="er-ed-title">${ed.title}</div>
+          <div class="er-ed-desc">${ed.desc}</div>
+        `;
+        container.appendChild(entry);
+      });
+    }
+
+    function startEndroll() {
+      document.getElementById("modal-backdrop").classList.remove("show");
+      populateAllEndingsInEndroll();
+
+      const overlay = document.getElementById("endroll-overlay");
+      const viewport = document.getElementById("endroll-viewport");
+      const track = document.getElementById("endroll-track");
+
+      overlay.classList.add("active");
+      endrollY = viewport.clientHeight + 24;
+      track.style.transform = `translateY(${endrollY}px)`;
+      endrollLastTime = performance.now();
+
+      if (endrollAnimId) cancelAnimationFrame(endrollAnimId);
+      endrollAnimId = requestAnimationFrame(stepEndroll);
+    }
+
+    function stepEndroll(now) {
+      const dt = Math.min(0.05, (now - endrollLastTime) / 1000 || 0.016);
+      endrollLastTime = now;
+
+      const track = document.getElementById("endroll-track");
+      endrollY -= 62 * dt;
+      track.style.transform = `translateY(${endrollY}px)`;
+
+      if (endrollY + track.offsetHeight < -40) {
+        stopEndroll();
+        return;
+      }
+
+      endrollAnimId = requestAnimationFrame(stepEndroll);
+    }
+
+    function stopEndroll() {
+      if (endrollAnimId) {
+        cancelAnimationFrame(endrollAnimId);
+        endrollAnimId = null;
+      }
+      document.getElementById("endroll-overlay").classList.remove("active");
+    }
+
+    // 初期化
+    loadState();
+    updateCounters();
+    renderList();
+  </script>
+</body>
+</html>
