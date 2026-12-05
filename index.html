@@ -678,23 +678,15 @@
   <header class="site-header">
     <div class="header-top">
       <div class="site-title">
-        <span class="badge-live">速報</span>
-        日刊オンライン速報
+        <span class="badge-live">速報</span> 日刊オンライン速報
       </div>
       <div class="status-pills">
         <span class="pill accent">記憶 <span id="mem-count">0</span>/12</span>
         <span class="pill">結末 <span id="ed-count">0</span>/30</span>
       </div>
     </div>
-
     <form class="search-form" onsubmit="handleSearch(event)">
-      <input
-        id="search-input"
-        class="search-input"
-        type="search"
-        placeholder="記事や記憶のキーワードを検索..."
-        autocomplete="off"
-      />
+      <input id="search-input" class="search-input" type="search" placeholder="記事や記憶のキーワードを検索..." autocomplete="off" />
       <button type="submit" class="search-btn">検索</button>
     </form>
   </header>
@@ -721,7 +713,6 @@
       <h1 class="detail-title" id="detail-title"></h1>
       <div class="detail-meta" id="detail-meta"></div>
       <div class="detail-body" id="detail-body"></div>
-
       <div class="memory-box" id="memory-box" style="display:none;">
         <div class="memory-box-title">🧠 記憶の断片が反応している</div>
         <div class="memory-text" id="memory-prompt"></div>
@@ -757,12 +748,12 @@
 
         <div class="er-block">
           <div class="er-role">企画、ストーリー</div>
-          <div class="er-name">Gemini&amp;はるちゃん</div>
+          <div class="er-name">コード筆者Gemini&amp;wasuremono works</div>
         </div>
 
         <div class="er-block">
-          <div class="er-role">擬似ブラウザ、分岐システム提案者、はるちゃん</div>
-          <div class="er-name">Gemini</div>
+          <div class="er-role">擬似ブラウザ、分岐システム提案者</div>
+          <div class="er-name">wasuremono works</div>
         </div>
 
         <div class="er-block">
@@ -772,13 +763,13 @@
 
         <div class="er-block">
           <div class="er-role">スペシャルサンクス</div>
-          <div class="er-name">全てを思い出したのはあなたです。</div>
+          <div class="er-name">全てを思い出したのはあなたです。🎉🎉おめでとうございます🎉🎉</div>
         </div>
 
         <div class="er-director-msg">
-          初めての監督なので少し変なところはあるかもしれません！が、許容範囲なので……w<br />
+          初めての監督なので少し変なところはあるかもしれませんが、許容範囲なので！<br />
           とりあえず、プレイしてくださりありがとうございました！
-          <div class="er-fin">おわり</div>
+          <div class="er-fin">fin！</div>
         </div>
       </div>
     </div>
@@ -962,14 +953,12 @@
     ];
 
     const STORAGE_KEY = "wasuremono_mobile_save_v1";
-
     let state = {
       readIds: [],
       collectedKeywords: [],
       unlockedEndings: [],
       searchQuery: ""
     };
-
     let pendingEndroll = false;
     let pendingEndrollTimer = null;
 
@@ -1110,7 +1099,6 @@
 
       document.getElementById("detail-title").textContent = art.title;
       document.getElementById("detail-meta").textContent = `${art.category} ｜ ${art.date}`;
-
       const bodyEl = document.getElementById("detail-body");
       bodyEl.innerHTML = art.paragraphs.map((p) => `<p>${p}</p>`).join("");
 
@@ -1177,7 +1165,6 @@
       if (trimmed === "ドア" || trimmed === "鍵") unlockEndingSilent(26);
       if (trimmed === "傘" || trimmed === "玄関") unlockEndingSilent(27);
       if (trimmed === "存在しない" || trimmed === "誰") unlockEndingSilent(19);
-
       showList();
     }
 
@@ -1308,16 +1295,13 @@
     function startEndroll() {
       document.getElementById("modal-backdrop").classList.remove("show");
       populateAllEndingsInEndroll();
-
       const overlay = document.getElementById("endroll-overlay");
       const viewport = document.getElementById("endroll-viewport");
       const track = document.getElementById("endroll-track");
-
       overlay.classList.add("active");
       endrollY = viewport.clientHeight + 24;
       track.style.transform = `translateY(${endrollY}px)`;
       endrollLastTime = performance.now();
-
       if (endrollAnimId) cancelAnimationFrame(endrollAnimId);
       endrollAnimId = requestAnimationFrame(stepEndroll);
     }
@@ -1325,16 +1309,13 @@
     function stepEndroll(now) {
       const dt = Math.min(0.05, (now - endrollLastTime) / 1000 || 0.016);
       endrollLastTime = now;
-
       const track = document.getElementById("endroll-track");
       endrollY -= 62 * dt;
       track.style.transform = `translateY(${endrollY}px)`;
-
       if (endrollY + track.offsetHeight < -40) {
         stopEndroll();
         return;
       }
-
       endrollAnimId = requestAnimationFrame(stepEndroll);
     }
 
